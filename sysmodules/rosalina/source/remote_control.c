@@ -468,6 +468,41 @@ static Result rcStopInputRedirection(void)
     return res;
 }
 
+// "PAD <hid> <touch> <circle> <ir> <special> <ms>" (first five in hex).
+// Applies the state, holds it for <ms> milliseconds timed on the console, then
+// releases everything. With ms=0 the state is kept until the next PAD command.
+static bool rcPad(int fd, char *args)
+{
+    static const u32 neutral[5] = { 0x00000FFF, 0x02000000, 0x007FF7FF, 0x80800081, 0 };
+    u32 state[5];
+    char *p = args;
+    bool ok = true;
+
+    for(u32 i = 0; i < 5 && ok; i++)
+    {
+        state[i] = (u32)xstrtoul(p, &p, 16, true, &ok);
+        while(*p == ' ')
+            p++;
+    }
+    u32 ms = ok ? (u32)xstrtoul(p, &p, 10, false, &ok) : 0;
+    if(!ok)
+        return rcSendStr(fd, "ERR syntax\n");
+    if(ms > 10000)
+        ms = 10000;
+
+    Result res = rcStartInputRedirection();
+    if(R_FAILED(res))
+        return rcSendErr(fd, res, "input");
+
+    InputRedirection_SetRemoteState(state);
+    if(ms > 0)
+    {
+        svcSleepThread((s64)ms * 1000 * 1000LL);
+        InputRedirection_SetRemoteState(neutral);
+    }
+    return rcSendStr(fd, "OK\n");
+}
+
 /* --------------------------------------------------------------- session */
 
 static bool rcSendInfo(int fd)
@@ -477,7 +512,7 @@ static bool rcSendInfo(int fd)
     Draw_GetCurrentScreenInfo(&topWidth, &is3d, true);
 
     char msg[128];
-    sprintf(msg, "OK n3ds=%d top=%lu 3d=%d input=%d port=%d ver=1\n",
+    sprintf(msg, "OK n3ds=%d top=%lu 3d=%d input=%d port=%d ver=2\n",
             isN3DS ? 1 : 0, topWidth, is3d ? 1 : 0, inputRedirectionEnabled ? 1 : 0, REMOTE_CONTROL_PORT);
     return rcSendStr(fd, msg);
 }
@@ -530,6 +565,8 @@ static bool rcHandleCommand(int fd, char *line)
             return rcSendStr(fd, "ERR syntax\n");
         return R_SUCCEEDED(res) ? rcSendStr(fd, "OK\n") : rcSendErr(fd, res, "input");
     }
+    else if(strcmp(line, "PAD") == 0)
+        return rcPad(fd, args);
     else if(strcmp(line, "REBOOT") == 0)
     {
         rcSendStr(fd, "OK\n");

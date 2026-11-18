@@ -174,6 +174,31 @@ void inputRedirectionThreadMain(void)
     miniSocExit();
 }
 
+// Used by the remote control server: apply a full 20-byte input state
+// (hid, touch, circle pad, ir, special buttons) directly, with local timing.
+void InputRedirection_SetRemoteState(const u32 *state)
+{
+    static u32 oldSpecial = 0;
+
+    u32 *hidDataPhys = PA_FROM_VA_PTR(hidData);
+    hidDataPhys += 5; // skip to +20
+    u32 *irDataPhys = PA_FROM_VA_PTR(irData);
+
+    memcpy(hidDataPhys, state, 12);
+    memcpy(irDataPhys, state + 3, 4);
+
+    u32 special = state[4];
+    if(!(oldSpecial & 1) && (special & 1)) // HOME button pressed
+        srvPublishToSubscriber(0x204, 0);
+    else if((oldSpecial & 1) && !(special & 1)) // HOME button released
+        srvPublishToSubscriber(0x205, 0);
+    if(!(oldSpecial & 2) && (special & 2)) // POWER button pressed
+        srvPublishToSubscriber(0x202, 0);
+    if(!(oldSpecial & 4) && (special & 4)) // POWER button held long
+        srvPublishToSubscriber(0x203, 0);
+    oldSpecial = special;
+}
+
 void hidCodePatchFunc(void);
 void irCodePatchFunc(void);
 
