@@ -38,6 +38,7 @@
 #include "menus/cheats.h"
 #include "menus/sysconfig.h"
 #include "input_redirection.h"
+#include "remote_control.h"
 #include "minisoc.h"
 #include "draw.h"
 #include "bootdiag.h"
@@ -272,6 +273,7 @@ int main(void)
     MyThread *taskRunnerThread = taskRunnerCreateThread();
     MyThread *errDispThread = errDispCreateThread();
     bootdiagCreateThread();
+    RemoteControl_BootStart();
 
     if (R_FAILED(ServiceManager_Run(services, notifications, NULL)))
         svcBreak(USERBREAK_PANIC);

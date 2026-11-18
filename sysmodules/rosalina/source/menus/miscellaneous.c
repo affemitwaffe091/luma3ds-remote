@@ -28,6 +28,7 @@
 #include "menus/miscellaneous.h"
 #include "luma_config.h"
 #include "input_redirection.h"
+#include "remote_control.h"
 #include "ntp.h"
 #include "memory.h"
 #include "draw.h"
@@ -74,6 +75,7 @@ Menu miscellaneousMenu = {
         { "Nullify user time offset", METHOD, .method = &MiscellaneousMenu_NullifyUserTimeOffset },
         { "Dump DSP firmware", METHOD, .method = &MiscellaneousMenu_DumpDspFirm },
         { "Show temperature in Fahrenheit", METHOD, .method = &MiscellaneousMenu_ToggleTemperatureUnit },
+        { "Start remote control", METHOD, .method = &RemoteControl_MenuToggle },
         {},
     }
 };
