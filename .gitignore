@@ -22,3 +22,10 @@ exceptions/arm11/build
 
 Luma3DS*.zip
 hbmenu.zip
+
+# Remote client/server local credentials and generated files
+remote.cfg
+config.json
+*.firm
+__pycache__/
+*.pyc

@@ -512,10 +512,12 @@ static bool rcSendInfo(int fd)
     Draw_GetCurrentScreenInfo(&topWidth, &is3d, true);
 
     char msg[128];
-    sprintf(msg, "OK n3ds=%d top=%lu 3d=%d input=%d port=%d ver=2\n",
+    sprintf(msg, "OK n3ds=%d top=%lu 3d=%d input=%d port=%d ver=3\n",
             isN3DS ? 1 : 0, topWidth, is3d ? 1 : 0, inputRedirectionEnabled ? 1 : 0, REMOTE_CONTROL_PORT);
     return rcSendStr(fd, msg);
 }
+
+#include "rc_system.inc"
 
 // Returns false when the connection should be closed.
 static bool rcHandleCommand(int fd, char *line)
@@ -579,6 +581,10 @@ static bool rcHandleCommand(int fd, char *line)
         rcSendStr(fd, "OK bye\n");
         return false;
     }
+
+    int sys = rcSystemCommand(fd, line, args);
+    if(sys >= 0)
+        return sys != 0;
 
     return rcSendStr(fd, "ERR unknown\n");
 }

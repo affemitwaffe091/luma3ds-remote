@@ -229,7 +229,7 @@ void Draw_FlushFramebuffer(void)
 
 u32 Draw_GetCurrentFramebufferAddress(bool top, bool left)
 {
-    if(GPU_FB_BOTTOM_SEL & 1)
+    if((top ? GPU_FB_TOP_SEL : GPU_FB_BOTTOM_SEL) & 1)
     {
         if(left)
             return top ? GPU_FB_TOP_LEFT_ADDR_2 : GPU_FB_BOTTOM_ADDR_2;

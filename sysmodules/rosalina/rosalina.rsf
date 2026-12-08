@@ -60,6 +60,8 @@ AccessControlInfo:
     - DirectSdmc
     - CtrNandRw
     - CategorySystemApplication
+    - CategoryFileSystemTool
+    - DirectSdmcWrite
 
 SystemControlInfo:
   SaveDataSize: 0KB # It doesn't use any save data.
