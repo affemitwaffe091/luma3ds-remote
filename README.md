@@ -7,7 +7,7 @@ An experimental, unofficial modification of [Luma3DS](https://github.com/LumaTea
 - Capture the top and bottom screens as PNG images.
 - Simulate buttons, touchscreen, Circle Pad and C-Stick input, with console-side timing for button holds.
 - Browse and transfer SD-card files.
-- Inspect running applications and installed titles; launch and manage titles.
+- Inspect running applications and installed titles; manage titles (direct title launching is currently unreliable; see known issues).
 - Inspect process memory, and perform other advanced development operations on your own console.
 - Query system information and reboot or shut down the console.
 
@@ -52,6 +52,10 @@ The output is `boot.firm`. Requires an already boot9strap-enabled console. Back 
    ```
 
    Use `python3 bridge/3ds` without arguments for its command reference. On Termux, install Python and Git with `pkg install python git` if needed. No container or pip packages are needed for the client. The password passed as a command argument can be recorded by your shell history; use a private shell session and protect its history.
+
+## Known issues
+
+- **Direct title launching (`3ds launch`) is currently faulty and unreliable.** Do not rely on this command to open applications or games. Instead, navigate the HOME Menu using remote button or touchscreen input (for example, `python3 bridge/3ds press RIGHT` and `python3 bridge/3ds press A`) to select and open the desired title normally.
 
 ## Source layout and provenance
 
